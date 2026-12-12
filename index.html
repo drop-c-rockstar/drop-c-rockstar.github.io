@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Drop-C Rockstar · Backing- &amp; Konzert-Etüden-Studio</title>
+<style>
+  :root { --bg: #0B1120; --panel: #162036; --border: #334155; --red: #DC2626; --blue: #2563EB; --green: #16A34A; --text: #F8FAFC; --muted: #94A3B8; }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  body { margin: 0; background: linear-gradient(155deg, #0B1120 0%, #111C35 60%, #172554 100%); color: var(--text); min-height: 100vh; padding: 24px 16px; }
+  .wrap { max-width: 920px; margin: 0 auto; }
+  .hdr { border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+  .hdr h1 { margin: 0; font-size: 1.4rem; letter-spacing: 0.03em; }
+  .badge { background: var(--red); color: #fff; font-weight: 800; font-size: 0.75rem; padding: 4px 10px; border-radius: 4px; letter-spacing: 0.08em; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .track-btn { background: var(--panel); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 12px 14px; text-align: left; cursor: pointer; transition: 0.15s; }
+  .track-btn:hover, .track-btn.active { border-color: #F59E0B; background: #1E293B; box-shadow: 0 0 0 1px #F59E0B; }
+  .track-id { font-size: 0.72rem; font-weight: 800; color: #F59E0B; letter-spacing: 0.08em; }
+  .track-name { font-size: 0.98rem; font-weight: 800; margin: 3px 0; }
+  .track-sub { font-size: 0.78rem; color: var(--muted); }
+  .console { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 14px; }
+  button.play { background: var(--red); color: #fff; border: none; border-radius: 6px; padding: 10px 22px; font-weight: 800; font-size: 0.95rem; cursor: pointer; }
+  button.play.playing { background: #475569; }
+  .preset-btn { background: #0F172A; color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 7px 12px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+  .preset-btn.sel { border-color: #38BDF8; color: #38BDF8; }
+  label.tog { display: flex; align-items: center; gap: 7px; font-size: 0.86rem; font-weight: 700; cursor: pointer; background: #0F172A; padding: 7px 12px; border-radius: 6px; border: 1px solid var(--border); }
+  .beat-bar { display: flex; gap: 8px; margin-top: 16px; }
+  .beat-dot { flex: 1; height: 10px; border-radius: 4px; background: #0F172A; border: 1px solid var(--border); }
+  .beat-dot.on { background: #F59E0B; }
+  .beat-dot.one.on { background: var(--red); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <div>
+      <div style="font-size:0.76rem;color:#94A3B8;font-weight:700;letter-spacing:0.1em;">DAS GROSSE KOMPENDIUM · DROP C (C2–G2–C3–F3–A3–D4)</div>
+      <h1>Drop-C Rockstar · Backing- &amp; Konzert-Etüden-Studio</h1>
+    </div>
+    <span class="badge">WEB-AUDIO HIGH-GAIN ENGINE</span>
+  </div>
+  <div class="grid" id="trackGrid"></div>
+  <div class="console">
+    <div id="nowTitle" style="font-size:1.1rem;font-weight:800;">#LP-8.0 · 2-Takt-Looper-Backing (Teil 08)</div>
+    <div id="nowDesc" style="font-size:0.84rem;color:#CBD5E1;margin-top:4px;">C5 + P.M.-Chugs → Db5 → C7 Shell [0-x-4-5] · Harmonisches Fundament für alle 20 Level-1-Licks</div>
+    <div class="controls">
+      <button class="play" id="playBtn">▶ START LOOP (4-Klick Count-In)</button>
+      <div id="presetWrap" style="display:flex;gap:6px;"></div>
+      <label class="tog"><input type="checkbox" id="drumsChk" checked/> Metal-Drums (Snare 2 &amp; 4)</label>
+      <label class="tog"><input type="checkbox" id="rhyChk" checked/> Drop-C-Rhythmus</label>
+      <label class="tog"><input type="checkbox" id="leadChk"/> Lead-Referenzspur</label>
+    </div>
+    <div class="beat-bar" id="beatBar"></div>
+  </div>
+  <footer style="margin-top:22px;padding-top:12px;border-top:1px solid var(--border);font-size:0.75rem;color:var(--muted);line-height:1.5;text-align:center;">
+    © 2026 Marcel Lux · Schillerstraße 12, 06844 Dessau-Roßlau · <a href="mailto:luxmarcel1982@gmail.com" style="color:#CBD5E1;text-decoration:none;">luxmarcel1982@gmail.com</a><br/>
+    100 % lokale Web-Audio-Synthese im Browser – keine Cookies, kein Tracking, keine externen Serveranfragen.
+  </footer>
+</div>
+<script>
+const TUNING = [36, 43, 48, 53, 57, 62];
+const TRACKS = {
+  "LP-8.0": { name: "TAB 8.0 · Level-1-Looper-Backing", sub: "C5 → Db5 → C7 Shell · 2 Takte", bpms: [55, 65, 75], defLead: false,
+    rhy: [[[0,0],[1,0]],[[0,0,"pm"]],[[0,0,"pm"]],[[0,0],[1,0]],[[0,0,"pm"]],[[0,0,"pm"]],[[0,0,"pm"]],[[0,0,"pm"]],[[0,1],[1,1]],[[0,1,"pm"]],[[0,1,"pm"]],[[0,1,"pm"]],[[0,0],[2,4],[3,5]],[],[[0,0],[2,4],[3,5]],[]],
+    lead: [[2,0],[],[2,1],[],[2,4],[],[],[],[2,4],[2,1],[2,0],[],[2,1],[],[2,0],[]] },
+  "ET-01": { name: "Etüde 01 · Wüstenwind", sub: "Level 1 · C Phrygisch Dominant", bpms: [60, 68, 75], defLead: true,
+    rhy: [[[0,0],[1,0]],[[0,0,"pm"]],[[0,0],[1,0]],[[0,0,"pm"]],[[0,1],[1,1]],[[0,1,"pm"]],[[0,0],[2,4]],[],[[0,5],[3,3]],[[0,5,"pm"]],[[0,1],[3,0]],[[0,1,"pm"]],[[0,0],[2,4]],[],[[0,0],[2,4],[3,5]],[]],
+    lead: [[4,3],[4,4],[5,2],[5,3],[5,6],[5,5],[5,3],[5,2],[5,3],[4,4],[4,3],[3,3],[4,4],[],[4,3],[]] },
+  "ET-02": { name: "Etüde 02 · Alhambra-Nacht", sub: "Level 1 · C Andalusisch (I–bvii–bVI+–I7)", bpms: [70, 78, 85], defLead: true,
+    rhy: [[[0,0],[2,4]],[[0,0,"pm"]],[[0,0],[2,4]],[[0,0,"pm"]],[[1,3],[3,3],[4,4]],[],[[1,3],[3,3],[4,4]],[],[[0,0],[2,4],[3,3]],[],[[2,8],[3,7],[4,7]],[],[[0,0],[2,4],[3,5]],[],[[0,0],[2,4],[3,5]],[]],
+    lead: [[5,2],[],[4,4],[4,3],[4,1],[],[4,3],[],[5,2],[5,3],[5,6],[5,5],[5,2],[],[],[]] },
+  "ET-03": { name: "Etüde 03 · Eiserner Amboss", sub: "Level 2 · D Phrygisch Dominant", bpms: [85, 95, 105], defLead: true,
+    rhy: [[[0,2],[1,2]],[[0,2,"pm"]],[[0,2,"pm"]],[[0,2],[1,2]],[[0,3],[1,3]],[[0,3,"pm"]],[[0,2],[1,2]],[],[[0,7],[1,7]],[[0,7,"pm"]],[[0,3],[1,3]],[],[[1,7],[2,6],[3,7]],[],[[1,7],[2,6],[3,7]],[]],
+    lead: [[4,5],[4,6],[5,4],[5,5],[5,7],[5,8],[5,7],[5,5],[5,4],[],[5,5],[4,6],[4,3],[4,5],[5,4],[]] },
+  "ET-04": { name: "Etüde 04 · Karawane nach F", sub: "Level 2 · Shift C HM5 → F Harm. Moll", bpms: [75, 82, 90], defLead: true,
+    rhy: [[[0,0],[2,4],[3,5]],[[0,0,"pm"]],[[0,0],[2,4],[3,5]],[],[[0,1],[3,0]],[[0,1,"pm"]],[[0,1],[3,0]],[],[[2,5],[3,3],[5,2]],[],[[2,5],[3,3],[5,2]],[],[[2,5],[3,3],[4,3]],[],[[2,5],[3,3],[4,3]],[]],
+    lead: [[4,3],[5,2],[5,3],[3,5],[4,4],[5,3],[5,2],[4,3],[5,3],[5,6],[5,5],[5,2],[5,2],[5,6],[5,5],[5,3]] },
+  "ET-05": { name: "Etüde 05 · Glut von Cordoba", sub: "Level 2 · E Phrygisch Dominant", bpms: [80, 90, 100], defLead: true,
+    rhy: [[[1,9],[2,8]],[[1,9,"pm"]],[[1,9],[2,8]],[],[[1,10],[2,9]],[[1,10,"pm"]],[[1,10],[2,9]],[],[[1,7],[2,5]],[[1,7,"pm"]],[[1,7],[2,5]],[],[[1,9],[2,8],[3,9]],[],[[1,9],[2,8],[3,9]],[]],
+    lead: [[4,7],[5,6],[5,7],[5,9],[5,7],[5,10],[5,12],[5,10],[5,12],[5,10],[5,9],[5,7],[5,6],[5,7],[4,7],[]] },
+  "ET-06": { name: "Etüde 06 · Schattensturz", sub: "Level 2–3 · Verdunklung E3 → Eb3", bpms: [95, 105, 115], defLead: true,
+    rhy: [[[0,0],[1,0]],[[0,0,"pm"]],[[0,0],[1,0]],[[0,0,"pm"]],[[0,1],[1,1]],[[0,1,"pm"]],[[0,1],[1,1]],[],[[0,0],[2,3]],[[0,0,"pm"]],[[0,0],[2,3]],[[0,0,"pm"]],[[0,8],[1,8]],[],[[0,0],[2,3]],[]],
+    lead: [[2,0],[2,4],[2,5],[2,4],[2,8],[2,5],[2,1],[2,4],[2,3],[2,5],[3,5],[4,6],[4,6],[4,3],[4,4],[4,3]] },
+  "ET-07": { name: "Etüde 07 · Neoklassischer Sturm", sub: "Level 3 · Wechsel nach C Harm. Moll (B3)", bpms: [95, 105, 115], defLead: true,
+    rhy: [[[0,0],[2,4],[3,5]],[[0,0,"pm"]],[[0,0],[2,4],[3,5]],[],[[1,0],[2,4],[3,5]],[],[[1,0],[2,4],[3,5]],[],[[0,0],[2,3],[4,2]],[[0,0,"pm"]],[[0,0],[2,3],[4,2]],[],[[0,7],[1,7]],[],[[0,7],[2,5],[3,6]],[]],
+    lead: [[4,3],[5,2],[5,5],[5,5],[5,6],[5,2],[4,4],[5,2],[2,3],[3,6],[4,2],[4,5],[5,6],[4,5],[5,9],[5,10]] },
+  "ET-08": { name: "Etüde 08 · Krönung in Drop C", sub: "Level 3 · Konzert-Finale bis C5", bpms: [95, 108, 120], defLead: true,
+    rhy: [[[0,0],[1,0]],[[0,0,"pm"]],[[0,0,"pm"]],[[0,0],[1,0]],[[0,1],[1,1]],[],[[0,10],[1,10]],[],[[1,0],[2,4],[3,5]],[],[[2,8],[3,7],[4,7]],[],[[0,0],[2,4],[3,5]],[],[[0,0],[1,0]],[]],
+    lead: [[2,4],[3,5],[4,7],[5,8],[5,11],[5,10],[5,8],[4,10],[3,8],[4,10],[5,8],[5,11],[5,10],[],[5,10],[]] }
+};
+let curId = "LP-8.0", curBpm = 65, actx = null, timer = null, step = -4;
+const gridEl = document.getElementById("trackGrid"), beatBar = document.getElementById("beatBar");
+for (let i = 0; i < 8; i++) { const d = document.createElement("div"); d.className = "beat-dot" + (i % 4 === 0 ? " one" : ""); beatBar.appendChild(d); }
+function midiToHz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+function makeDistortion(amount) {
+  const k = amount, n = 512, curve = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const x = (i * 2) / n - 1; curve[i] = ((3 + k) * x * 20 * (Math.PI / 180)) / (Math.PI + k * Math.abs(x)); }
+  return curve;
+}
+function trigGuitar(notes, durSec, isLead) {
+  if (!actx || !notes || !notes.length) return;
+  const now = actx.currentTime;
+  notes.forEach(n => {
+    const midi = TUNING[n[0]] + n[1], pm = n[2] === "pm";
+    const osc1 = actx.createOscillator(), osc2 = actx.createOscillator();
+    osc1.type = "sawtooth"; osc2.type = "triangle";
+    osc1.frequency.value = midiToHz(midi); osc2.frequency.value = midiToHz(midi) * (isLead ? 1.003 : 0.998);
+    const shaper = actx.createWaveShaper(); shaper.curve = makeDistortion(isLead ? 95 : (pm ? 65 : 80));
+    const cab = actx.createBiquadFilter(); cab.type = "lowpass"; cab.frequency.value = pm ? 620 : (isLead ? 2900 : 2100);
+    const hp = actx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = isLead ? 220 : 62;
+    const g = actx.createGain(), len = pm ? Math.min(durSec * 0.52, 0.14) : durSec * 0.95, peak = isLead ? 0.13 : (pm ? 0.11 : 0.085);
+    g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(peak, now + 0.008); g.gain.exponentialRampToValueAtTime(0.0008, now + len);
+    osc1.connect(hp); osc2.connect(hp); hp.connect(shaper); shaper.connect(cab); cab.connect(g); g.connect(actx.destination);
+    osc1.start(now); osc2.start(now); osc1.stop(now + len + 0.02); osc2.stop(now + len + 0.02);
+  });
+}
+function trigDrum(type) {
+  if (!actx) return;
+  const now = actx.currentTime;
+  if (type === "kick" || type === "click") {
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.setValueAtTime(type === "click" ? 980 : 135, now); o.frequency.exponentialRampToValueAtTime(type === "click" ? 980 : 42, now + 0.09);
+    g.gain.setValueAtTime(type === "click" ? 0.15 : 0.42, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+    o.connect(g); g.connect(actx.destination); o.start(now); o.stop(now + 0.12);
+  } else {
+    const buf = actx.createBuffer(1, actx.sampleRate * 0.14, actx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const src = actx.createBufferSource(); src.buffer = buf;
+    const f = actx.createBiquadFilter(); f.type = type === "hat" ? "highpass" : "bandpass"; f.frequency.value = type === "hat" ? 6500 : 1850;
+    const g = actx.createGain(); g.gain.setValueAtTime(type === "hat" ? 0.06 : 0.26, now); g.gain.exponentialRampToValueAtTime(0.001, now + (type === "hat" ? 0.045 : 0.13));
+    src.connect(f); f.connect(g); g.connect(actx.destination); src.start(now);
+  }
+}
+function tick() {
+  const tr = TRACKS[curId], eighthSec = (60 / curBpm) / 2, dots = beatBar.children;
+  for (let i = 0; i < dots.length; i++) dots[i].classList.remove("on");
+  if (step < 0) { trigDrum("click"); dots[(step + 4) % 8].classList.add("on"); step++; return; }
+  const idx = step % tr.rhy.length;
+  dots[idx % 8].classList.add("on");
+  if (document.getElementById("drumsChk").checked) { trigDrum("hat"); if (idx % 4 === 0) trigDrum("kick"); if (idx % 4 === 2) trigDrum("snare"); }
+  if (document.getElementById("rhyChk").checked) trigGuitar(tr.rhy[idx], eighthSec * 1.8, false);
+  if (document.getElementById("leadChk").checked) trigGuitar(tr.lead[idx], eighthSec * 1.9, true);
+  step = (idx + 1) % tr.rhy.length;
+}
+function selectTrack(id) {
+  if (!TRACKS[id]) id = "LP-8.0";
+  curId = id; const tr = TRACKS[id]; curBpm = tr.bpms[1];
+  document.getElementById("nowTitle").textContent = "#" + id + " · " + tr.name;
+  document.getElementById("nowDesc").textContent = tr.sub + " · Wähle dein Übetempo:";
+  document.getElementById("leadChk").checked = tr.defLead;
+  document.querySelectorAll(".track-btn").forEach(b => b.classList.toggle("active", b.dataset.id === id));
+  const pw = document.getElementById("presetWrap"); pw.innerHTML = "";
+  ["Praxis", "Mittel", "Ziel"].forEach((lbl, i) => {
+    const b = document.createElement("button"); b.className = "preset-btn" + (i === 1 ? " sel" : "");
+    b.textContent = lbl + " (" + tr.bpms[i] + " BPM)";
+    b.onclick = () => { curBpm = tr.bpms[i]; pw.querySelectorAll(".preset-btn").forEach(x => x.classList.remove("sel")); b.classList.add("sel");
+      if (timer) { clearInterval(timer); timer = setInterval(tick, (60 / curBpm / 2) * 1000); } };
+    pw.appendChild(b);
+  });
+}
+Object.keys(TRACKS).forEach(id => {
+  const b = document.createElement("button"); b.className = "track-btn"; b.dataset.id = id;
+  b.innerHTML = `<div class="track-id">TRACK #${id}</div><div class="track-name">${TRACKS[id].name}</div><div class="track-sub">${TRACKS[id].sub}</div>`;
+  b.onclick = () => { window.location.hash = id; selectTrack(id); }; gridEl.appendChild(b);
+});
+document.getElementById("playBtn").onclick = function() {
+  if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+  if (actx.state === "suspended") actx.resume();
+  if (timer) { clearInterval(timer); timer = null; this.textContent = "▶ START LOOP (4-Klick Count-In)"; this.classList.remove("playing"); }
+  else { step = -4; tick(); timer = setInterval(tick, (60 / curBpm / 2) * 1000); this.textContent = "■ STOPP"; this.classList.add("playing"); }
+};
+const initHash = (window.location.hash || "").replace("#", "");
+selectTrack(TRACKS[initHash] ? initHash : "LP-8.0");
+</script>
+</body>
+</html>
